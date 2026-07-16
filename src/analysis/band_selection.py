@@ -23,6 +23,37 @@ def mi_band_indices(spectra, labels, k, seed=0):
     return np.sort(order[:k])
 
 
+def redundancy_penalized_ranking(spectra, labels, seed=0, redundancy_weight=1.0):
+    # cheap mRMR: greedily pick the band with the best MI minus its mean
+    # |correlation| with whatever's already selected, instead of plain MI rank.
+    # uses correlation as the redundancy proxy instead of pairwise MI since
+    # 200x200 MI estimates would be too slow to be worth it here.
+    n_bands = spectra.shape[1]
+    mi = mutual_info_classif(spectra, labels, discrete_features=False, random_state=seed)
+    corr = np.corrcoef(spectra, rowvar=False)
+    corr = np.nan_to_num(corr, nan=0.0)
+    abs_corr = np.abs(corr)
+
+    selected = [int(np.argmax(mi))]
+    remaining_mask = np.ones(n_bands, dtype=bool)
+    remaining_mask[selected[0]] = False
+
+    for _ in range(n_bands - 1):
+        redundancy = abs_corr[:, selected].mean(axis=1)
+        score = mi - redundancy_weight * redundancy
+        score[~remaining_mask] = -np.inf
+        next_band = int(np.argmax(score))
+        selected.append(next_band)
+        remaining_mask[next_band] = False
+
+    return np.array(selected)
+
+
+def mrmr_band_indices(spectra, labels, k, seed=0, redundancy_weight=1.0):
+    order = redundancy_penalized_ranking(spectra, labels, seed=seed, redundancy_weight=redundancy_weight)
+    return np.sort(order[:k])
+
+
 if __name__ == "__main__":
     import yaml
 

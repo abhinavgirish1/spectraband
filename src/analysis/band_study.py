@@ -7,6 +7,7 @@ import numpy as np
 import yaml
 
 from src.analysis.band_selection import (mutual_information_ranking,
+                                          redundancy_penalized_ranking,
                                           uniform_band_indices)
 from src.evaluate import evaluate_run
 from src.train import build_datasets, train_one_run
@@ -22,23 +23,33 @@ def run_band_study(config, output_dir):
 
     summary = []
     for seed in seeds:
-        # compute the MI ranking once per seed and reuse it for every k
+        # compute each ranking once per seed and reuse it for every k
         train_ds, _, _, _, _ = build_datasets(config, seed, band_indices=None)
         mi_order, _ = mutual_information_ranking(train_ds.spectra, train_ds.labels, seed=seed)
+        mrmr_order = redundancy_penalized_ranking(train_ds.spectra, train_ds.labels, seed=seed)
 
         for method, k in itertools.product(methods, k_values):
             if method == "uniform":
                 band_idx = uniform_band_indices(N_BANDS, k)
             elif method == "mutual_information":
                 band_idx = np.sort(mi_order[:k])
+            elif method == "mrmr":
+                band_idx = np.sort(mrmr_order[:k])
             else:
                 raise ValueError(f"unknown band selection method: {method}")
 
             run_id = f"band_{method}_k{k:03d}_seed{seed}"
             run_dir = output_dir / run_id
 
+            # skip training if this run was already done in an earlier pass (e.g.
+            # adding a method later shouldn't mean retraining MI and uniform too).
+            # evaluation is cheap (one forward pass) so it always reruns fresh.
             t0 = time.time()
-            metrics = train_one_run(config, seed, run_dir, band_indices=band_idx, verbose=False)
+            if (run_dir / "metrics.json").exists() and (run_dir / "model.pt").exists():
+                with open(run_dir / "metrics.json") as f:
+                    metrics = json.load(f)
+            else:
+                metrics = train_one_run(config, seed, run_dir, band_indices=band_idx, verbose=False)
             eval_results = evaluate_run(run_dir)
             elapsed = time.time() - t0
 

@@ -29,4 +29,4 @@ train:
 
 band_study:
   k_values: [200, 150, 100, 75, 50, 30, 20, 15, 10, 5]
-  methods: [mutual_information, uniform]
+  methods: [mutual_information, uniform, mrmr]
