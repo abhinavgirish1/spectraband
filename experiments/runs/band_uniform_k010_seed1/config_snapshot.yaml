@@ -1,0 +1,42 @@
+band_study:
+  k_values:
+  - 200
+  - 150
+  - 100
+  - 75
+  - 50
+  - 30
+  - 20
+  - 15
+  - 10
+  - 5
+  methods:
+  - mutual_information
+  - uniform
+data:
+  normalisation: per_band
+  split: disjoint
+  split_buffer: 1
+  split_test_frac: 0.3
+  split_tile_size: 15
+  split_train_frac: 0.6
+  split_val_frac: 0.1
+model:
+  in_channels: 1
+  n_classes: 14
+  name: cnn1d
+paths:
+  cube_file: Indian_pines_corrected.mat
+  gt_file: Indian_pines_gt.mat
+  processed_dir: data/processed
+  raw_dir: data/raw
+  runs_dir: experiments/runs
+seed_list:
+- 0
+- 1
+- 2
+train:
+  batch_size: 64
+  epochs: 100
+  lr: 0.001
+  optimizer: adam

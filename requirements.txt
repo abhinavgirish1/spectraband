@@ -1,0 +1,9 @@
+numpy
+scipy
+scikit-learn
+torch
+pyyaml
+matplotlib
+pandas
+tqdm
+ipykernel

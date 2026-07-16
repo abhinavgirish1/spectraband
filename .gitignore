@@ -1,0 +1,23 @@
+# Data
+data/raw/*.mat
+data/processed/
+
+# Private
+DEVLOG.md
+
+# Experiment outputs -- keep config_snapshot.yaml / metrics.json / evaluation.json
+# (the reproducibility record), drop the weight binaries (regenerable from the seed)
+experiments/runs/*/model.pt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
