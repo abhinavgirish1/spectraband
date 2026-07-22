@@ -89,18 +89,21 @@ has to include bands 0 and 199, the spectral edges, typically the lowest-SNR ban
 in an AVIRIS-derived cube. At k=5 there's no room left to absorb a bad pick. MI
 never ranks a low-SNR band highly, at any k.
 
-Which wavelengths does MI select? The `.mat` files carry no wavelength metadata, so
-the x-axis below is a reconstructed, approximate calibration (linear interpolation
-across AVIRIS's nominal 400-2500nm range), not authoritative sensor data.
-Region-level conclusions hold up fine under that approximation, individual
-nanometer values are less trustworthy.
+Which wavelengths does MI select? The `.mat` product carries no wavelength vector,
+but the original JPL/AVIRIS spectral calibration that shipped with the scene does
+(`data/Calibration_Information_for_220_Channel_Data_Band_Set.txt`, Purdue PURR
+doi:10.4231/R7RX991C). The x-axis below uses those measured band-centre wavelengths
+directly, so the nanometer values are authoritative sensor calibration rather than a
+reconstruction. (Two faithfully-preserved quirks of the source: the axis isn't
+strictly monotonic, since AVIRIS's four spectrometers overlap, and channels 191-192
+are listed slightly out of sequence.)
 
 ![MI score vs wavelength](notebooks/band_wavelength_curve.png)
 
 The top 20 MI-ranked bands (mean across 3 seeds) cluster into three groups that all
-make physical sense: ~419-692nm (visible, including the vegetation red edge around
-692nm), ~1474-1483nm (the shoulder of the ~1450nm leaf-water absorption feature),
-and ~1587-2283nm (14 of the 20 bands, concentrated around the ~2100-2300nm
+make physical sense: ~420-687nm (visible, including the vegetation red edge around
+687nm), ~1472-1482nm (the shoulder of the ~1450nm leaf-water absorption feature),
+and ~1591-2311nm (14 of the 20 bands, concentrated around the ~2100-2300nm
 lignin/cellulose absorption window that published crop-residue and
 tillage-intensity indices are built on). That last group lines up with the earlier
 finding that this model struggles most on classes that differ specifically in
